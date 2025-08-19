@@ -1,7 +1,8 @@
-# Ignore Visual Studio temporary files
-.vs/
 bin/
 obj/
+.vs/
 *.user
 *.suo
-*.vsidx
+*.db
+appsettings.Development.json
+
