@@ -1,53 +1,20 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using TakealotAdminPortal.Models;
-using TakealotAdminPortal.Services;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddControllersWithViews();
-
-// EF Core
-builder.Services.AddDbContext<TakealotDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Sessions + HttpContextAccessor
-builder.Services.AddSession();
-builder.Services.AddHttpContextAccessor();
-
-// App services
-builder.Services.AddScoped<IPasswordHasher, Sha256PasswordHasher>();
-
-var app = builder.Build();
-
-if (!app.Environment.IsDevelopment())
+namespace TakealotAdminPortal
 {
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            CreateHostBuilder(args).Build().Run();
+        }
+
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
+            Host.CreateDefaultBuilder(args)
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseStartup<Startup>();
+                });
+    }
 }
-
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-
-app.UseRouting();
-
-app.UseSession();
-
-app.UseAuthorization();
-
-// simple guard for /Admin area-style controllers (session-based)
-app.Use(async (context, next) =>
-{
-    var path = context.Request.Path.Value?.ToLower() ?? "";
-    var isAccount = path.StartsWith("/account");
-    if (!isAccount && !path.StartsWith("/home") && context.Session.GetInt32("UserId") is null)
-        context.Response.Redirect("/Account/Login");
-    else
-        await next();
-});
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
-
-app.Run();
