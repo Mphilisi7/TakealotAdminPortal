@@ -1,0 +1,25 @@
+﻿@model IEnumerable<TakealotAdminPortal.Models.Warehouse>
+@{
+    ViewData["Title"] = "Warehouse Management";
+}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Manage Warehouse Locations</h3>
+    <a class="btn btn-primary" asp-action="Create">Add Warehouse</a>
+</div>
+<table class="table table-striped">
+    <thead><tr><th>Name</th><th>Address</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var w in Model)
+        {
+            <tr>
+                <td>@w.Name</td>
+                <td>@w.Address</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@w.Id">Details</a>
+                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@w.Id">Edit</a>
+                    <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@w.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
