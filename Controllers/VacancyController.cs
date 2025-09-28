@@ -18,43 +18,61 @@ namespace TakealotAdminPortal.Controllers
 
         public IActionResult Create()
         {
-            ViewBag.WarehouseId = new SelectList(_db.Warehouses, "Id", "Name");
+            // FIX: Change from WarehouseId to Warehouses to match the view
+            ViewBag.Warehouses = new SelectList(_db.Warehouses, "Id", "Name");
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken] // Add this for security
         public async Task<IActionResult> Create(Vacancy v)
         {
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                ViewBag.WarehouseId = new SelectList(_db.Warehouses, "Id", "Name", v.WarehouseId);
-                return View(v);
+                _db.Add(v);
+                await _db.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Vacancy created successfully!";
+                return RedirectToAction(nameof(Index));
             }
-            _db.Add(v);
-            await _db.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+
+            // FIX: Repopulate the dropdown if validation fails
+            ViewBag.Warehouses = new SelectList(_db.Warehouses, "Id", "Name", v.WarehouseId);
+            return View(v);
         }
 
         public async Task<IActionResult> Edit(int id)
         {
             var v = await _db.Vacancies.FindAsync(id);
             if (v == null) return NotFound();
-            ViewBag.WarehouseId = new SelectList(_db.Warehouses, "Id", "Name", v.WarehouseId);
+
+            // FIX: Change from WarehouseId to Warehouses
+            ViewBag.Warehouses = new SelectList(_db.Warehouses, "Id", "Name", v.WarehouseId);
             return View(v);
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken] // Add this for security
         public async Task<IActionResult> Edit(int id, Vacancy v)
         {
             if (id != v.Id) return BadRequest();
-            if (!ModelState.IsValid)
+
+            if (ModelState.IsValid)
             {
-                ViewBag.WarehouseId = new SelectList(_db.Warehouses, "Id", "Name", v.WarehouseId);
-                return View(v);
+                _db.Update(v);
+                await _db.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Vacancy updated successfully!";
+                return RedirectToAction(nameof(Index));
             }
-            _db.Update(v);
-            await _db.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+
+            // FIX: Repopulate the dropdown if validation fails
+            ViewBag.Warehouses = new SelectList(_db.Warehouses, "Id", "Name", v.WarehouseId);
+            return View(v);
+        }
+
+        public async Task<IActionResult> Details(int id)
+        {
+            var v = await _db.Vacancies.Include(x => x.Warehouse).FirstOrDefaultAsync(x => x.Id == id);
+            return v == null ? NotFound() : View(v);
         }
 
         public async Task<IActionResult> Delete(int id)
@@ -64,13 +82,17 @@ namespace TakealotAdminPortal.Controllers
         }
 
         [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken] // Add this for security
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var v = await _db.Vacancies.FindAsync(id);
-            if (v != null) _db.Vacancies.Remove(v);
-            await _db.SaveChangesAsync();
+            if (v != null)
+            {
+                _db.Vacancies.Remove(v);
+                await _db.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Vacancy deleted successfully!";
+            }
             return RedirectToAction(nameof(Index));
         }
     }
 }
-

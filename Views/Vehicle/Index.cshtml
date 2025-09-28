@@ -1,0 +1,74 @@
+﻿@model IEnumerable<TakealotAdminPortal.Models.Vehicle>
+
+@{
+    ViewData["Title"] = "Vehicle Management";
+}
+
+<div class="container mt-4">
+    <h2>Manage Warehouse Vehicles</h2>
+
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Create" class="btn btn-primary">Add Vehicle</a>
+        <div class="col-md-4">
+            <input type="text" class="form-control" placeholder="Search by warehouse name..." id="searchInput" />
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Warehouse</th>
+                <th>Make</th>
+                <th>Model</th>
+                <th>License Plate</th>
+                <th>Assigned Driver</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.VehicleImagePath))
+                        {
+                            <img src="@item.VehicleImagePath" alt="@item.Make @item.Model"
+                                 style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px;" />
+                        }
+                        else
+                        {
+                            <div style="width: 80px; height: 60px; background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; border-radius: 4px;">
+                                <span class="text-muted">No Image</span>
+                            </div>
+                        }
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.Warehouse.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Make)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Model)</td>
+                    <td>@Html.DisplayFor(modelItem => item.LicensePlate)</td>
+                    <td>Not assigned</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        // Search functionality
+        $(document).ready(function () {
+            $('#searchInput').on('keyup', function () {
+                var value = $(this).val().toLowerCase();
+                $('table tbody tr').filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,84 @@
+﻿@model TakealotAdminPortal.Models.Vehicle
+
+@{
+    ViewData["Title"] = "Add Vehicle";
+}
+
+<div class="container mt-4">
+    <h2>Add New Vehicle</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Make" class="control-label"></label>
+                            <input asp-for="Make" class="form-control" placeholder="e.g., Toyota" />
+                            <span asp-validation-for="Make" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Model" class="control-label"></label>
+                            <input asp-for="Model" class="form-control" placeholder="e.g., Quantum Panel Van" />
+                            <span asp-validation-for="Model" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="LicensePlate" class="control-label">License Plate</label>
+                    <input asp-for="LicensePlate" class="form-control" placeholder="e.g., TAV 001 MP" />
+                    <span asp-validation-for="LicensePlate" class="text-danger"></span>
+                </div>
+
+                <!-- File Upload Section -->
+                <div class="form-group">
+                    <label asp-for="ImageFile" class="control-label">Upload Vehicle Image</label>
+                    <input type="file" asp-for="ImageFile" class="form-control" accept=".jpg,.jpeg,.png,.gif,.bmp" />
+                    <small class="form-text text-muted">
+                        Upload a vehicle image (JPG, PNG, GIF, BMP). Max file size: 5MB.
+                    </small>
+                    <span asp-validation-for="ImageFile" class="text-danger"></span>
+                </div>
+
+                <!-- OR separator -->
+                <div class="text-center my-3">
+                    <span class="text-muted">- OR -</span>
+                </div>
+
+                <!-- URL Input Section -->
+                <div class="form-group">
+                    <label asp-for="VehicleImagePath" class="control-label">Enter Image URL</label>
+                    <input asp-for="VehicleImagePath" class="form-control" placeholder="https://example.com/vehicle-image.jpg" />
+                    <small class="form-text text-muted">
+                        Alternative: Enter image URL instead of uploading
+                    </small>
+                    <span asp-validation-for="VehicleImagePath" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="WarehouseId" class="control-label">Assign to Warehouse</label>
+                    <select asp-for="WarehouseId" class="form-control" asp-items="ViewBag.Warehouses">
+                        <option value="">-- Select Warehouse --</option>
+                    </select>
+                    <span asp-validation-for="WarehouseId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <input type="submit" value="Add Vehicle" class="btn btn-primary" />
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

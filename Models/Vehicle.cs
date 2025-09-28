@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TakealotAdminPortal.Models
 {
@@ -12,5 +13,9 @@ namespace TakealotAdminPortal.Models
 
         [Required] public int WarehouseId { get; set; }
         public Warehouse? Warehouse { get; set; }
+
+        // Add this for file uploads (not mapped to database)
+        [NotMapped]
+        public IFormFile? ImageFile { get; set; }
     }
 }
